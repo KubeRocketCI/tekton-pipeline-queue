@@ -55,6 +55,12 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Tools
+        uses: ./.github/actions/tools
+        with:
+          tools: chainsaw controller-gen crdoc
+          go-version-file: go.mod
+
       - name: Run e2e tests
         env:
           KUBE_VERSION: ${{ matrix.kube-version }}
