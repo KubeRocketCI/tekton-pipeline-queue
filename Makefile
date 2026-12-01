@@ -339,5 +339,17 @@ ln -sf "$$(realpath "$(1)-$(3)")" "$(1)"
 endef
 
 define gomodver
-$(shell go list -m -f '{{if .Replace}}{{.Replace.Version}}{{else}}{{.Version}}{{end}}' $(1) 2>/dev/null)
+$(shell awk -v m='$(1)' '$$1 == m {print $$2; exit} $$1 == "require" && $$2 == m {print $$3; exit}' go.mod)
 endef
+
+# Version of each tool target that CI caches. tools-key joins them into the cache key.
+TOOL_VERSION_crdoc = $(CRDOC_VERSION)
+TOOL_VERSION_helmdocs = $(HELMDOCS_VERSION)
+TOOL_VERSION_controller-gen = $(CONTROLLER_TOOLS_VERSION)
+TOOL_VERSION_golangci-lint = $(GOLANGCI_LINT_VERSION)
+TOOL_VERSION_setup-envtest = $(ENVTEST_VERSION)-k8s$(ENVTEST_K8S_VERSION)
+TOOL_VERSION_chainsaw = $(CHAINSAW_VERSION)
+
+.PHONY: tools-key
+tools-key: ## Print <tool>-<version> of each target in TOOLS, joined by '-' (CI cache key).
+	@echo $(foreach tool,$(or $(TOOLS),$(error TOOLS is required)),$(tool)-$(or $(TOOL_VERSION_$(tool)),$(error no version for tool $(tool)))) | tr ' ' '-'

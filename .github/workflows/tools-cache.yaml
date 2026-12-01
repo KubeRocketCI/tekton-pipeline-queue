@@ -1,0 +1,33 @@
+# Tool caches of branch main. A pull request restores caches of its own ref and of main only.
+name: "tools-cache"
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Same tool sets as the jobs of pr.yaml and e2e.yaml.
+        tools:
+          - crdoc helmdocs
+          - controller-gen crdoc golangci-lint setup-envtest
+          - chainsaw controller-gen crdoc
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Tools
+        uses: ./.github/actions/tools
+        with:
+          tools: ${{ matrix.tools }}
